@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://kyro-backend.onrender.com/api/$1"
+      "destination": "https://kyro-sp85.onrender.com"
     },
     {
       "source": "/(.*)",
