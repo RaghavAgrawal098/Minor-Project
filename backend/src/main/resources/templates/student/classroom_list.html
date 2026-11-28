@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::content}, null)}">
+<head>
+    <title>Classrooms | KYRO</title>
+</head>
+<body>
+<th:block th:fragment="content">
+<section class="container">
+    <div class="page-header">
+        <h1>Your classrooms</h1>
+    </div>
+
+    <p class="subtitle">
+        Ask your teacher for a join code or link to add a new classroom here.
+    </p>
+
+    <div th:if="${memberships != null and !memberships.isEmpty()}" class="exam-table-wrap">
+        <table class="exam-table">
+            <thead>
+                <tr>
+                    <th>Classroom</th>
+                    <th>Subject</th>
+                    <th>Teacher</th>
+                    <th>Joined</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="membership : ${memberships}">
+                    <td th:text="${membership.classroom.name}">Name</td>
+                    <td th:text="${membership.classroom.subject != null and !membership.classroom.subject.isEmpty() ? membership.classroom.subject : '—'}">—</td>
+                    <td th:text="${membership.classroom.teacher.name}">Teacher</td>
+                    <td th:text="${@fmt.d(membership.joinedAt)}">01 Jan 2026</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div th:unless="${memberships != null and !memberships.isEmpty()}" class="empty-state">
+        <p>You haven't joined any classrooms yet.</p>
+    </div>
+</section>
+</th:block>
+</body>
+</html>

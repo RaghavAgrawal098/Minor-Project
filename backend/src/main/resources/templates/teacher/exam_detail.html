@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::content}, ~{::scripts})}">
+<head>
+    <title th:text="${exam.title} + ' | KYRO'">Exam Detail | KYRO</title>
+</head>
+<body>
+<th:block th:fragment="content">
+<section class="container">
+    <div class="page-header">
+        <div>
+            <span th:class="'pill pill-' + ${exam.status}" th:text="${exam.status}">draft</span>
+            <h1 th:text="${exam.title}">Title</h1>
+            <p th:if="${exam.subject != null and !exam.subject.isEmpty()}" class="subtitle" th:text="${exam.subject}">Subject</p>
+            <p class="subtitle">
+                <span th:if="${exam.classroom != null}">
+                    Classroom: <a th:href="@{/teacher/classrooms/{id}(id=${exam.classroom.id})}" th:text="${exam.classroom.name}">Class Name</a>
+                </span>
+                <span th:unless="${exam.classroom != null}">
+                    Visible institution-wide (no classroom)
+                </span>
+            </p>
+        </div>
+        <div class="action-row">
+            <th:block th:if="${exam.isDraft()}">
+                <a class="button button-secondary" th:href="@{/teacher/exams/{id}/edit(id=${exam.id})}">Edit settings</a>
+                <form class="inline-form" method="POST" th:action="@{/teacher/exams/{id}/publish(id=${exam.id})}">
+                    <input type="hidden" name="csrf_token" th:value="${_csrf != null ? _csrf.token : ''}">
+                    <button type="submit" class="button button-primary">Publish</button>
+                </form>
+            </th:block>
+            <th:block th:if="${exam.isPublished()}">
+                <form class="inline-form" method="POST" th:action="@{/teacher/exams/{id}/close(id=${exam.id})}">
+                    <input type="hidden" name="csrf_token" th:value="${_csrf != null ? _csrf.token : ''}">
+                    <button type="submit" class="button button-danger">Close examination</button>
+                </form>
+            </th:block>
+            <a class="button button-secondary" th:href="@{/teacher/exams/{id}/results(id=${exam.id})}">Results</a>
+        </div>
+    </div>
+
+    <div class="stat-grid">
+        <div class="stat-box">
+            <div class="stat-value" th:text="${exam.questions != null ? exam.questions.size() : 0}">0</div>
+            <div class="stat-label">Questions</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value" th:text="${exam.maxMarks}">0</div>
+            <div class="stat-label">Max marks</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value" th:text="${exam.passingMarks}">0</div>
+            <div class="stat-label">Passing marks</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value" th:text="${exam.durationMinutes} + 'm'">60m</div>
+            <div class="stat-label">Duration</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value" th:text="${submitted_count} + '/' + ${attempt_count}">0/0</div>
+            <div class="stat-label">Submitted / started</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <p><strong>Window:</strong> <span th:text="${@fmt.dt(exam.startsAt)}">01 Jan 2026 00:00</span> UTC &rarr; <span th:text="${@fmt.dt(exam.endsAt)}">01 Jan 2026 00:00</span> UTC</p>
+        <p><strong>Result visibility:</strong> <span th:text="${exam.resultVisibility.replace('_', ' ')}">immediate</span>
+            <th:block th:if="${exam.resultVisibility == 'manual'}">
+                — <span th:text="${exam.resultsReleased ? 'released' : 'not yet released'}">not yet released</span>
+                <th:block th:unless="${exam.resultsReleased}">
+                    <form class="inline-form" method="POST" th:action="@{/teacher/exams/{id}/release-results(id=${exam.id})}">
+                        <input type="hidden" name="csrf_token" th:value="${_csrf != null ? _csrf.token : ''}">
+                        <button type="submit" class="button button-secondary">Release results</button>
+                    </form>
+                </th:block>
+            </th:block>
+        </p>
+        <p th:if="${exam.negativeMarkingEnabled}">
+            <strong>Negative marking:</strong> -<span th:text="${exam.negativeMarkValue}">1.00</span> per wrong answer
+        </p>
+        <p th:if="${exam.description != null and !exam.description.isEmpty()}" th:text="${exam.description}">Description</p>
+    </div>
+
+    <div class="page-header section-spacer">
+        <h2>Questions</h2>
+        <a th:if="${exam.isDraft()}" class="button button-primary" th:href="@{/teacher/exams/{id}/questions/new(id=${exam.id})}">Add question</a>
+    </div>
+
+    <th:block th:if="${exam.questions != null and !exam.questions.isEmpty()}">
+        <div th:each="question, qstat : ${exam.questions}" class="card">
+            <div class="question-meta" th:text="'Question ' + ${qstat.count} + ' · ' + ${question.marks} + ' marks'">Question 1 · 1 marks</div>
+            <p class="question-text" th:text="${question.text}">Question text</p>
+            <ul>
+                <li th:each="option : ${question.options}">
+                    <span th:text="${option.text}">Option text</span>
+                    <strong th:if="${option.isCorrect}">(correct)</strong>
+                </li>
+            </ul>
+
+            <th:block th:if="${exam.isDraft()}">
+                <div class="action-row">
+                    <a class="button button-secondary" th:href="@{/teacher/exams/{eid}/questions/{qid}/edit(eid=${exam.id}, qid=${question.id})}">Edit</a>
+                    <form class="inline-form" method="POST" th:action="@{/teacher/exams/{eid}/questions/{qid}/move(eid=${exam.id}, qid=${question.id})}">
+                        <input type="hidden" name="csrf_token" th:value="${_csrf != null ? _csrf.token : ''}">
+                        <input type="hidden" name="direction" value="up">
+                        <button type="submit" class="button button-secondary">Move up</button>
+                    </form>
+                    <form class="inline-form" method="POST" th:action="@{/teacher/exams/{eid}/questions/{qid}/move(eid=${exam.id}, qid=${question.id})}">
+                        <input type="hidden" name="csrf_token" th:value="${_csrf != null ? _csrf.token : ''}">
+                        <input type="hidden" name="direction" value="down">
+                        <button type="submit" class="button button-secondary">Move down</button>
+                    </form>
+                    <form class="inline-form confirm-form" data-confirm="Remove this question?" method="POST" th:action="@{/teacher/exams/{eid}/questions/{qid}/delete(eid=${exam.id}, qid=${question.id})}">
+                        <input type="hidden" name="csrf_token" th:value="${_csrf != null ? _csrf.token : ''}">
+                        <button type="submit" class="button button-danger">Remove</button>
+                    </form>
+                </div>
+            </th:block>
+        </div>
+    </th:block>
+    <th:block th:unless="${exam.questions != null and !exam.questions.isEmpty()}">
+        <div class="empty-state">
+            <p th:text="${exam.isDraft()} ? 'No questions yet — add at least one before publishing.' : 'No questions yet.'">No questions yet</p>
+        </div>
+    </th:block>
+</section>
+</th:block>
+
+<th:block th:fragment="scripts">
+    <script th:src="@{/static/js/teacher.js}"></script>
+</th:block>
+</body>
+</html>

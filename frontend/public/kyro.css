@@ -1,0 +1,551 @@
+/* ==========================================================================
+   KYRO design system
+   Shared stylesheet for every page. No inline <style> blocks or style=""
+   attributes anywhere in the templates, so the Content-Security-Policy can
+   stay strict (style-src 'self').
+   ========================================================================== */
+
+/* ---------- Design tokens ---------- */
+:root {
+    color-scheme: dark;
+    --background: #080b12;
+    --surface: #101622;
+    --surface-input: #0b101a;
+    --border: #222b3a;
+    --text: #f4f7fc;
+    --muted: #9ba8bb;
+    --accent: #8b7cff;
+    --accent-hover: #a296ff;
+    --accent-soft: #b5aaff;
+    --danger: #ff8585;
+    --success: #8ee4b1;
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --radius-sm: 9px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+}
+
+/* ---------- Reset and base ---------- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent-soft);
+    outline-offset: 2px;
+}
+
+.container {
+    width: min(1120px, 90%);
+    margin: 0 auto;
+}
+
+/* ---------- Header / navigation ---------- */
+header {
+    border-bottom: 1px solid var(--border);
+}
+
+nav {
+    min-height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.brand {
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+}
+
+.brand span {
+    color: var(--accent);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+.nav-links a:hover {
+    color: var(--text);
+}
+
+.nav-status {
+    color: var(--success);
+}
+
+.nav-form {
+    display: inline;
+}
+
+/* ---------- Buttons ---------- */
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.button:hover {
+    background: var(--surface);
+}
+
+.button-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.button-primary:hover {
+    background: var(--accent-hover);
+}
+
+/* ---------- Flash messages ---------- */
+.flash-stack {
+    padding-top: 20px;
+}
+
+.flash {
+    margin-bottom: 18px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+}
+
+.flash.error {
+    border-color: #733b45;
+    color: #ffb2b2;
+}
+
+.flash.success {
+    border-color: #2e7052;
+    color: #a0efc0;
+}
+
+.flash.info {
+    border-color: #3b4a73;
+    color: #b9c8f5;
+}
+
+.flash.warning {
+    border-color: #735f2e;
+    color: #f0d9a0;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.pagination-status {
+    font-size: 0.85rem;
+    color: var(--text-muted, #9aa0ab);
+}
+
+/* ---------- Homepage ---------- */
+.hero {
+    min-height: 590px;
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    align-items: center;
+    gap: 64px;
+    padding: 80px 0;
+}
+
+.eyebrow {
+    display: inline-block;
+    margin-bottom: 24px;
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: #c2baff;
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+}
+
+.hero h1 {
+    max-width: 680px;
+    font-size: clamp(3rem, 6vw, 5.3rem);
+    line-height: 1.04;
+    letter-spacing: -0.065em;
+}
+
+.hero h1 span {
+    color: var(--accent);
+}
+
+.hero-description {
+    max-width: 540px;
+    margin-top: 24px;
+    color: var(--muted);
+    font-size: 1.08rem;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 32px;
+}
+
+.preview {
+    position: relative;
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background:
+        radial-gradient(
+            circle at top right,
+            rgba(139, 124, 255, 0.13),
+            transparent 55%
+        ),
+        var(--surface);
+}
+
+.preview-label {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.preview h2 {
+    margin-top: 8px;
+    font-size: 1.35rem;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    color: var(--success);
+    font-size: 0.9rem;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #58d995;
+}
+
+.preview-divider {
+    height: 1px;
+    margin: 24px 0;
+    background: var(--border);
+}
+
+.preview-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.preview-value {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.features {
+    padding: 65px 0 90px;
+    border-top: 1px solid var(--border);
+}
+
+.section-heading {
+    max-width: 620px;
+    margin-bottom: 32px;
+}
+
+.section-heading h2 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    letter-spacing: -0.04em;
+}
+
+.section-heading p {
+    margin-top: 12px;
+    color: var(--muted);
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.feature-card {
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+}
+
+.feature-card h3 {
+    margin-bottom: 10px;
+    font-size: 1.1rem;
+}
+
+.feature-card p {
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+/* ---------- Footer ---------- */
+footer {
+    padding: 26px 0;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+/* ---------- Authentication pages ---------- */
+body.auth-page {
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 420px;
+}
+
+.auth-container.auth-wide {
+    max-width: 440px;
+}
+
+.auth-container .brand {
+    display: block;
+    margin-bottom: 32px;
+    text-align: center;
+    font-size: 2rem;
+}
+
+.card {
+    padding: 32px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+}
+
+.card h1 {
+    font-size: 1.8rem;
+    letter-spacing: -0.04em;
+}
+
+.subtitle {
+    margin: 8px 0 28px;
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+.field {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+input {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    outline: none;
+    background: var(--surface-input);
+    color: var(--text);
+    font: inherit;
+}
+
+input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(139, 124, 255, 0.13);
+}
+
+.field-errors {
+    margin-top: 7px;
+    color: var(--danger);
+    font-size: 0.85rem;
+}
+
+.submit-button {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 5px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.submit-button:hover {
+    background: var(--accent-hover);
+}
+
+.footer-text {
+    margin-top: 24px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.auth-container .footer-text a {
+    color: var(--accent-soft);
+}
+
+.auth-container .footer-text a:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Dashboards (placeholders) ---------- */
+.dashboard {
+    min-height: 60vh;
+    padding: 56px 0;
+}
+
+.dashboard h1 {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    letter-spacing: -0.04em;
+}
+
+.dashboard .subtitle {
+    margin-bottom: 32px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: #c2baff;
+    font-size: 0.8rem;
+    text-transform: capitalize;
+}
+
+.dashboard .card h2 {
+    margin-bottom: 8px;
+    font-size: 1.2rem;
+}
+
+.dashboard .card p {
+    color: var(--muted);
+}
+
+/* ---------- Error pages ---------- */
+body.error-page {
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    text-align: center;
+}
+
+body.error-page main {
+    max-width: 480px;
+}
+
+body.error-page h1 {
+    margin-bottom: 12px;
+    font-size: 3rem;
+}
+
+body.error-page p {
+    margin-bottom: 16px;
+    color: var(--muted);
+}
+
+body.error-page a {
+    color: var(--accent-soft);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 760px) {
+    nav {
+        min-height: 70px;
+    }
+
+    .nav-links {
+        gap: 12px;
+    }
+
+    .nav-links .nav-secondary {
+        display: none;
+    }
+
+    .hero {
+        grid-template-columns: 1fr;
+        gap: 38px;
+        padding: 65px 0;
+    }
+
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .card {
+        padding: 24px 20px;
+    }
+}
+
+@media (max-width: 420px) {
+    .brand {
+        font-size: 1.45rem;
+    }
+
+    .nav-links {
+        font-size: 0.85rem;
+    }
+
+    .nav-links .button {
+        min-height: 40px;
+        padding: 0 12px;
+    }
+
+    .preview {
+        padding: 20px;
+    }
+}

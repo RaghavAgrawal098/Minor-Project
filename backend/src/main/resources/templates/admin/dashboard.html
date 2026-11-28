@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::content}, null)}">
+<head>
+    <title>Admin Dashboard | KYRO</title>
+</head>
+<body>
+<th:block th:fragment="content">
+    <section class="container dashboard-page">
+        <span class="eyebrow">KYRO WORKSPACE</span>
+        <h1>Admin <span>Dashboard</span></h1>
+        <p class="hero-description">
+            Your administrator account is authenticated and role access has
+            been verified. Institution-wide oversight lives here; day-to-day
+            examination management uses the same workspace teachers use.
+        </p>
+        <div class="dashboard-notice">
+            <h2>Institution oversight</h2>
+            <p>
+                As an administrator you can view and manage every examination
+                in your institution from the teacher workspace below — you are
+                not limited to exams you created yourself.
+            </p>
+        </div>
+        <a class="button button-primary" th:href="@{/teacher/exams}">
+            Go to examination management
+        </a>
+        <a class="button" th:href="@{/}">Back to home</a>
+    </section>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,293 @@
+/* ==========================================================================
+   Phase 3 — Exam Engine styles. Builds on kyro.css's design tokens
+   (--background, --surface, --border, --accent, etc.) rather than
+   redefining them.
+   ========================================================================== */
+
+.section-spacer {
+    margin-top: 2rem;
+}
+
+.page-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+}
+
+.page-header h1 {
+    font-size: 1.8rem;
+}
+
+.exam-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+table.exam-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+}
+
+.exam-table th,
+.exam-table td {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.95rem;
+}
+
+.exam-table th {
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+}
+
+.exam-table tr:last-child td {
+    border-bottom: none;
+}
+
+.pill {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border: 1px solid var(--border);
+}
+
+.pill-draft { color: var(--muted); }
+.pill-published { color: var(--success); border-color: var(--success); }
+.pill-closed { color: var(--danger); border-color: var(--danger); }
+.pill-upcoming { color: var(--accent-soft); border-color: var(--accent-soft); }
+.pill-active { color: var(--success); border-color: var(--success); }
+.pill-ended { color: var(--muted); }
+
+.empty-state {
+    padding: 2.5rem 1rem;
+    text-align: center;
+    color: var(--muted);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-md);
+}
+
+.action-row {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin: 1.25rem 0;
+}
+
+.inline-form {
+    display: inline;
+}
+
+.button-danger {
+    background: transparent;
+    border: 1px solid var(--danger);
+    color: var(--danger);
+}
+
+.button-secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.75rem;
+    margin: 1.25rem 0;
+}
+
+.stat-box {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-input);
+    padding: 1rem;
+}
+
+.stat-box .stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent-soft);
+}
+
+.stat-box .stat-label {
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+/* ---------- Question editor ---------- */
+
+.option-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+}
+
+.option-row input[type="text"] {
+    flex: 1;
+}
+
+/* ---------- Exam-taking interface ---------- */
+
+.attempt-layout {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 1.5rem;
+}
+
+@media (max-width: 760px) {
+    .attempt-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+.attempt-timer {
+    position: sticky;
+    top: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    padding: 1rem;
+    text-align: center;
+}
+
+.attempt-timer .time-remaining {
+    font-size: 1.6rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.attempt-timer .time-remaining.low-time {
+    color: var(--danger);
+}
+
+.save-status {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.5rem;
+    min-height: 1.1em;
+}
+
+.save-status.saved { color: var(--success); }
+.save-status.error { color: var(--danger); }
+
+.question-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1rem;
+}
+
+.question-nav button {
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-input);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.question-nav button.current {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+}
+
+.question-nav button.answered {
+    background: rgba(142, 228, 177, 0.15);
+    border-color: var(--success);
+}
+
+.question-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    padding: 1.5rem;
+}
+
+.question-card .question-meta {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-bottom: 0.75rem;
+}
+
+.question-text {
+    font-size: 1.1rem;
+    margin-bottom: 1.25rem;
+    white-space: pre-wrap;
+}
+
+.option-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 0.6rem;
+    cursor: pointer;
+}
+
+.option-choice:hover {
+    border-color: var(--accent-soft);
+}
+
+.option-choice input {
+    margin-top: 0.2rem;
+}
+
+.attempt-nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    gap: 0.75rem;
+}
+
+/* ---------- Result page ---------- */
+
+.result-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.result-summary .stat-box .stat-value.pass { color: var(--success); }
+.result-summary .stat-box .stat-value.fail { color: var(--danger); }
+
+.review-row {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.review-option {
+    padding: 0.35rem 0.6rem;
+    border-radius: var(--radius-sm);
+    margin-top: 0.3rem;
+}
+
+.review-option.correct {
+    background: rgba(142, 228, 177, 0.15);
+    color: var(--success);
+}
+
+.review-option.incorrect-selected {
+    background: rgba(255, 133, 133, 0.15);
+    color: var(--danger);
+}

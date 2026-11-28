@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::content}, null)}">
+<head>
+    <title th:text="'Results — ' + ${exam.title} + ' | KYRO'">Results | KYRO</title>
+</head>
+<body>
+<th:block th:fragment="content">
+<section class="container">
+    <div class="page-header">
+        <h1 th:text="'Results — ' + ${exam.title}">Results</h1>
+        <a class="button button-secondary" th:href="@{/teacher/exams/{id}(id=${exam.id})}">Back to examination</a>
+    </div>
+
+    <div th:if="${attempts != null and !attempts.isEmpty()}" class="exam-table-wrap">
+        <table class="exam-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Status</th>
+                    <th>Score</th>
+                    <th>Percentage</th>
+                    <th>Result</th>
+                    <th>Submitted</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="attempt : ${attempts}">
+                    <td th:text="${attempt.student.name} + ' (' + ${attempt.student.email} + ')'">Student (email)</td>
+                    <td th:text="${attempt.status.replace('_', ' ')}">submitted</td>
+                    <td>
+                        <span th:if="${attempt.score != null}" th:text="${attempt.score} + ' / ' + ${attempt.maxMarks}">0 / 100</span>
+                        <span th:unless="${attempt.score != null}">—</span>
+                    </td>
+                    <td>
+                        <span th:if="${attempt.percentage != null}" th:text="${attempt.percentage} + '%'">0%</span>
+                        <span th:unless="${attempt.percentage != null}">—</span>
+                    </td>
+                    <td>
+                        <span th:if="${attempt.passed != null}"
+                              th:class="'pill ' + (${attempt.passed} ? 'pill-published' : 'pill-closed')"
+                              th:text="${attempt.passed} ? 'Pass' : 'Fail'">Pass</span>
+                        <span th:unless="${attempt.passed != null}">—</span>
+                    </td>
+                    <td>
+                        <span th:if="${attempt.submittedAt != null}" th:text="${@fmt.dt(attempt.submittedAt)} + ' UTC'">01 Jan 2026 00:00 UTC</span>
+                        <span th:unless="${attempt.submittedAt != null}">—</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div th:unless="${attempts != null and !attempts.isEmpty()}" class="empty-state">
+        <p>No students have started this examination yet.</p>
+    </div>
+
+    <th:block th:if="${pagination != null}">
+        <div th:replace="~{fragments/pagination :: pagination(${pagination})}"></div>
+    </th:block>
+</section>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::content}, ~{::scripts})}">
+<head>
+    <title th:text="${exam.title} + ' — In progress | KYRO'">Exam In Progress | KYRO</title>
+</head>
+<body>
+<th:block th:fragment="content">
+<section class="container">
+    <div class="page-header">
+        <h1 th:text="${exam.title}">Exam Title</h1>
+    </div>
+
+    <div id="submit-error" class="field-errors" hidden></div>
+
+    <div class="attempt-layout">
+        <div>
+            <div th:each="question, qstat : ${questions}"
+                 class="question-card question-item"
+                 th:id="'question-' + ${question.id}"
+                 th:data-qid="${question.id}"
+                 th:hidden="${!qstat.first}">
+                <div class="question-meta"
+                     th:text="'Question ' + ${qstat.count} + ' of ' + ${questions.size()} + ' · ' + ${question.marks} + ' marks'">
+                    Question 1 of 1 · 1 marks
+                </div>
+                <p class="question-text" th:text="${question.text}">Question text</p>
+
+                <th:block th:with="answer=${answersByQuestion != null ? answersByQuestion.get(question.id) : null}">
+                    <label th:each="option : ${question.options}" class="option-choice">
+                        <input type="radio"
+                               th:name="'question-' + ${question.id}"
+                               th:value="${option.id}"
+                               class="answer-input"
+                               th:data-qid="${question.id}"
+                               th:checked="${answer != null and answer.selectedOption != null and answer.selectedOption.id == option.id}">
+                        <span th:text="${option.text}">Option text</span>
+                    </label>
+                </th:block>
+
+                <div class="attempt-nav-buttons">
+                    <button type="button" class="button button-secondary nav-prev">Previous</button>
+                    <button type="button" class="button button-secondary nav-next">Next</button>
+                </div>
+            </div>
+
+            <div class="card section-spacer">
+                <p>Review your answers using the question grid, then submit when ready.</p>
+                <form method="POST" th:action="@{/student/exams/{id}/attempt/submit(id=${exam.id})}" id="submit-form">
+                    <input type="hidden" name="csrf_token" th:value="${_csrf != null ? _csrf.token : ''}">
+                    <button type="submit" id="submit-exam" class="submit-button">Submit examination</button>
+                </form>
+            </div>
+        </div>
+
+        <aside class="attempt-timer">
+            <div class="save-status" id="save-status"></div>
+            <div class="stat-label">Time remaining</div>
+            <div class="time-remaining" id="time-remaining">--:--</div>
+            <div class="question-nav" id="question-nav">
+                <button th:each="question, qstat : ${questions}"
+                        type="button"
+                        th:class="'nav-jump ' + (${qstat.first} ? 'current ' : '') + (${answersByQuestion != null and answersByQuestion.get(question.id) != null and answersByQuestion.get(question.id).selectedOption != null} ? 'answered' : '')"
+                        th:data-qid="${question.id}"
+                        th:text="${qstat.count}">1</button>
+            </div>
+        </aside>
+    </div>
+</section>
+
+<script type="application/json" id="attempt-data" th:utext="${attemptDataJson}">
+</script>
+</th:block>
+
+<th:block th:fragment="scripts">
+    <script th:src="@{/static/js/exam-attempt.js}"></script>
+</th:block>
+</body>
+</html>

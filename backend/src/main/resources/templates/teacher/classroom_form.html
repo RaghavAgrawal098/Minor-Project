@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::content}, null)}">
+<head>
+    <title>New Classroom | KYRO</title>
+</head>
+<body>
+<th:block th:fragment="content">
+<section class="container">
+    <div class="page-header">
+        <h1>New classroom</h1>
+    </div>
+
+    <div class="card">
+        <form method="POST">
+            <input type="hidden" name="csrf_token" th:value="${_csrf != null ? _csrf.token : ''}">
+
+            <div class="field">
+                <label for="name">Classroom name</label>
+                <input type="text" id="name" name="name"
+                       th:value="${form != null ? form.name : ''}"
+                       maxlength="120" required placeholder="e.g. Class 10-A">
+                <p class="field-errors" th:if="${#fields != null and #fields.hasErrors('form.name')}" th:errors="*{form.name}"></p>
+            </div>
+
+            <div class="field">
+                <label for="subject">Subject (optional)</label>
+                <input type="text" id="subject" name="subject"
+                       th:value="${form != null ? form.subject : ''}"
+                       maxlength="120" placeholder="e.g. Mathematics">
+                <p class="field-errors" th:if="${#fields != null and #fields.hasErrors('form.subject')}" th:errors="*{form.subject}"></p>
+            </div>
+
+            <p class="subtitle">
+                A unique join code and link are generated automatically once
+                the classroom is created, so you can share them with your
+                students right away.
+            </p>
+
+            <button type="submit" class="submit-button">Create classroom</button>
+        </form>
+    </div>
+</section>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::content}, null)}">
+<head>
+    <title>Teacher Dashboard | KYRO</title>
+</head>
+<body>
+<th:block th:fragment="content">
+    <section class="dashboard container">
+        <span class="badge" th:text="${current_user.role}">teacher</span>
+        <h1 th:text="'Welcome, ' + ${current_user.name}">Welcome, Teacher</h1>
+        <p class="subtitle">Your KYRO staff dashboard.</p>
+
+        <div class="card">
+            <div class="page-header">
+                <h2>Examination management</h2>
+                <a class="button button-primary" th:href="@{/teacher/exams/new}">New examination</a>
+            </div>
+
+            <th:block th:if="${exams != null and !exams.isEmpty()}">
+                <ul>
+                    <li th:each="exam : ${exams}">
+                        <a th:href="@{/teacher/exams/{id}(id=${exam.id})}" th:text="${exam.title}">Exam Title</a>
+                        — <span th:class="'pill pill-' + ${exam.status}" th:text="${exam.status}">draft</span>
+                    </li>
+                </ul>
+                <p><a th:href="@{/teacher/exams}">View all examinations</a></p>
+            </th:block>
+            <th:block th:unless="${exams != null and !exams.isEmpty()}">
+                <p>You haven't created any examinations yet.</p>
+            </th:block>
+        </div>
+    </section>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,38 @@
+/* Kyro React Application Root Styles */
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main { flex: 1; }
+.page { padding-top: 2rem; padding-bottom: 3rem; }
+.narrow { max-width: 560px; margin-bottom: 2rem; }
+.muted { color: var(--muted); }
+.block { width: 100%; margin-top: 1rem; }
+.center { justify-content: center; }
+.pre { white-space: pre-wrap; }
+.break { overflow-wrap: anywhere; }
+.form-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.form-row input { flex: 1 1 200px; width: auto; }
+fieldset { border: 0; }
+legend { margin-bottom: 8px; font-size: 0.9rem; font-weight: 600; }
+select, textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-input);
+  color: var(--text);
+  font: inherit;
+}
+textarea { resize: vertical; }
+input[type='radio'], input[type='checkbox'] { width: auto; min-height: 0; }
+label.check { display: flex; align-items: center; gap: 0.5rem; }
+.button:disabled, .submit-button:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (max-width: 760px) {
+  nav { flex-wrap: wrap; padding: 12px 0; }
+  .nav-links { flex-wrap: wrap; gap: 14px; }
+  .hero, .feature-grid { grid-template-columns: 1fr; }
+}

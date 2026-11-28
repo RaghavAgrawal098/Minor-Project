@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::content}, null)}">
+<head>
+    <title th:text="${classroom.name} + ' | KYRO'">Classroom Detail | KYRO</title>
+</head>
+<body>
+<th:block th:fragment="content">
+<section class="container">
+    <div class="page-header">
+        <div>
+            <h1><span th:text="${classroom.name}">Name</span>
+                <span th:if="${!classroom.isActive}" class="pill pill-closed">Archived</span>
+            </h1>
+            <p th:if="${classroom.subject != null and !classroom.subject.isEmpty()}" class="subtitle" th:text="${classroom.subject}">Subject</p>
+        </div>
+        <a class="button button-secondary" th:href="@{/teacher/classrooms}">All classrooms</a>
+    </div>
+
+    <div class="stat-grid">
+        <div class="stat-box">
+            <div class="stat-value" th:text="${classroom.studentCount}">0</div>
+            <div class="stat-label">Students</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value" th:text="${exams != null ? exams.size() : 0}">0</div>
+            <div class="stat-label">Examinations</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Join this classroom</h2>
+        <p class="subtitle">
+            Share the code or link below. Students sign in (or create an
+            account) and are added the moment they use it.
+        </p>
+
+        <div class="field">
+            <label>Join code</label>
+            <input type="text" readonly th:value="${classroom.joinCode}">
+        </div>
+
+        <div class="field">
+            <label>Join link</label>
+            <input type="text" readonly th:value="${@publicUrlHelper.joinUrl(classroom.joinCode)}">
+        </div>
+
+        <form method="POST" th:action="@{/teacher/classrooms/{id}/regenerate-code(id=${classroom.id})}">
+            <input type="hidden" name="csrf_token" th:value="${_csrf != null ? _csrf.token : ''}">
+            <button type="submit" class="button button-secondary">
+                Regenerate code (invalidates the old one)
+            </button>
+        </form>
+
+        <th:block th:if="${classroom.isActive}">
+            <form method="POST" th:action="@{/teacher/classrooms/{id}/archive(id=${classroom.id})}" class="section-spacer">
+                <input type="hidden" name="csrf_token" th:value="${_csrf != null ? _csrf.token : ''}">
+                <button type="submit" class="button button-danger">Archive this classroom</button>
+                <p class="subtitle">Members keep their history, but nobody can join via code/link until reactivated.</p>
+            </form>
+        </th:block>
+        <th:block th:unless="${classroom.isActive}">
+            <form method="POST" th:action="@{/teacher/classrooms/{id}/reactivate(id=${classroom.id})}" class="section-spacer">
+                <input type="hidden" name="csrf_token" th:value="${_csrf != null ? _csrf.token : ''}">
+                <button type="submit" class="button button-primary">Reactivate this classroom</button>
+            </form>
+        </th:block>
+    </div>
+
+    <div class="card section-spacer">
+        <h2>Add a student directly</h2>
+        <p class="subtitle">
+            The student must already have a KYRO account in your institution.
+        </p>
+
+        <form method="POST" th:action="@{/teacher/classrooms/{id}/students(id=${classroom.id})}">
+            <input type="hidden" name="csrf_token" th:value="${_csrf != null ? _csrf.token : ''}">
+
+            <div class="field">
+                <label for="email">Student's email</label>
+                <input type="email" id="email" name="email"
+                       th:value="${add_student_form != null ? add_student_form.email : ''}"
+                       placeholder="student@example.com" maxlength="254" required>
+                <p class="field-errors" th:if="${#fields != null and #fields.hasErrors('add_student_form.email')}" th:errors="*{add_student_form.email}"></p>
+            </div>
+
+            <button type="submit" class="submit-button">Add student</button>
+        </form>
+    </div>
+
+    <div class="card section-spacer">
+        <h2>Bulk import from CSV</h2>
+        <p class="subtitle">
+            A CSV with one email address per row (an <code>email</code> column
+            header is optional). Each row is matched against an existing
+            student account in your institution — this does not create
+            accounts. Rows with no match, or already a member, are skipped
+            and listed below.
+        </p>
+
+        <form method="POST" enctype="multipart/form-data" th:action="@{/teacher/classrooms/{id}/bulk-add(id=${classroom.id})}">
+            <input type="hidden" name="csrf_token" th:value="${_csrf != null ? _csrf.token : ''}">
+            <div class="field">
+                <label for="roster_csv">CSV file</label>
+                <input type="file" id="roster_csv" name="roster_csv" accept=".csv,text/csv" required>
+            </div>
+            <button type="submit" class="submit-button">Import roster</button>
+        </form>
+    </div>
+
+    <div class="card section-spacer">
+        <h2>Roster</h2>
+
+        <div th:if="${memberships != null and !memberships.isEmpty()}" class="exam-table-wrap">
+            <table class="exam-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Joined via</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="membership : ${memberships}">
+                        <td th:text="${membership.student.name}">Student Name</td>
+                        <td th:text="${membership.student.email}">student@example.com</td>
+                        <td th:text="${membership.addedBy == 'join_code' ? 'Join code' : 'Added by teacher'}">Join code</td>
+                        <td>
+                            <form class="inline-form" method="POST"
+                                  th:action="@{/teacher/classrooms/{id}/students/{studentId}/remove(id=${classroom.id}, studentId=${membership.student.id})}">
+                                <input type="hidden" name="csrf_token" th:value="${_csrf != null ? _csrf.token : ''}">
+                                <button type="submit" class="button button-danger">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:unless="${memberships != null and !memberships.isEmpty()}" class="empty-state">
+            <p>No students have joined yet.</p>
+        </div>
+    </div>
+
+    <div class="card section-spacer">
+        <div class="page-header">
+            <h2>Examinations for this classroom</h2>
+            <a class="button button-primary" th:href="@{/teacher/exams/new}">New examination</a>
+        </div>
+
+        <th:block th:if="${exams != null and !exams.isEmpty()}">
+            <ul>
+                <li th:each="exam : ${exams}">
+                    <a th:href="@{/teacher/exams/{id}(id=${exam.id})}" th:text="${exam.title}">Exam Title</a>
+                    — <span th:class="'pill pill-' + ${exam.status}" th:text="${exam.status}">draft</span>
+                </li>
+            </ul>
+        </th:block>
+        <th:block th:unless="${exams != null and !exams.isEmpty()}">
+            <p>No examinations have been assigned to this classroom yet. When
+               creating one, select "<span th:text="${classroom.name}">Class</span>" under Classroom.</p>
+        </th:block>
+    </div>
+</section>
+</th:block>
+</body>
+</html>
