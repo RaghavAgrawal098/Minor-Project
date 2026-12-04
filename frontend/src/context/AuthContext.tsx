@@ -12,7 +12,7 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<User>;
-  register: (name: string, email: string, password: string, role: string) => Promise<User>;
+  register: (name: string, email: string, password: string, inviteCode: string) => Promise<string>;
   logout: () => Promise<void>;
 }
 
@@ -40,10 +40,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return res;
   };
 
-  const register = async (name: string, email: string, password: string, role: string): Promise<User> => {
-    const res: User = await authApi.register(name, email, password, role);
-    setUser(res);
-    return res;
+  /** Registration no longer signs in: the user must verify their email (and teachers need approval). */
+  const register = async (name: string, email: string, password: string, inviteCode: string): Promise<string> => {
+    const res: { message: string } = await authApi.register(name, email, password, inviteCode);
+    return res.message;
   };
 
   const logout = async () => {

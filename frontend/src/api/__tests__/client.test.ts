@@ -81,6 +81,20 @@ describe('API Client', () => {
     await expect(api.get('/api/x')).rejects.toThrow('One. Two.');
   });
 
+  it('prefers the backend message field and sends invite codes on register', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(409, { error: 'conflict', message: 'Email already registered.' })));
+    await expect(api.get('/api/x')).rejects.toThrow('Email already registered.');
+
+    setCsrfToken('t');
+    const mock = vi.fn().mockResolvedValue(reply(201, { message: 'Check your email.' }));
+    vi.stubGlobal('fetch', mock);
+    const { authApi } = await import('../client');
+    await expect(authApi.register('A', 'a@b.c', 'pw', 'CODE1')).resolves.toEqual({ message: 'Check your email.' });
+    const body = JSON.parse(mock.mock.calls[0][1].body);
+    expect(body).toMatchObject({ inviteCode: 'CODE1', confirmPassword: 'pw' });
+    expect(body.role).toBeUndefined();
+  });
+
   it('matches the backend contract for status, save-answer, move and CSV upload', async () => {
     setCsrfToken('t');
     const mock = vi.fn().mockResolvedValue(reply(200, {}));

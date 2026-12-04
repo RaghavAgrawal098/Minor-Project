@@ -19,6 +19,9 @@ public class DatabaseConfig {
     @Value("${DATABASE_URL:}")
     private String databaseUrl;
 
+    @Value("${DB_POOL_SIZE:5}")
+    private int maxPoolSize;
+
     public static String normalizeDatabaseUrl(String rawUrl) {
         if (rawUrl == null || rawUrl.isBlank()) {
             return rawUrl;
@@ -40,12 +43,6 @@ public class DatabaseConfig {
 
         try {
             String normalized = normalizeDatabaseUrl(databaseUrl);
-            if (normalized.startsWith("sqlite:") || normalized.startsWith("jdbc:h2:")) {
-                HikariConfig config = new HikariConfig();
-                config.setJdbcUrl(normalized.startsWith("jdbc:") ? normalized : "jdbc:" + normalized);
-                return new HikariDataSource(config);
-            }
-
             URI uri = new URI(normalized);
             String host = uri.getHost();
             int port = uri.getPort() != -1 ? uri.getPort() : 5432;
@@ -63,17 +60,17 @@ public class DatabaseConfig {
             }
 
             String query = uri.getQuery();
-            String jdbcUrl = String.format("jdbc:postgresql://%s:%d%s?sslmode=require&prepareThreshold=0",
-                    host, port, path);
-            if (query != null && !query.isBlank()) {
-                jdbcUrl += "&" + query;
-            }
+            // Supabase requires SSL; prepareThreshold=0 keeps pgjdbc compatible with the pooler.
+            StringBuilder params = new StringBuilder("prepareThreshold=0");
+            if (query == null || !query.contains("sslmode=")) params.append("&sslmode=require");
+            if (query != null && !query.isBlank()) params.append('&').append(query);
+            String jdbcUrl = String.format("jdbc:postgresql://%s:%d%s?%s", host, port, path, params);
 
             HikariConfig config = new HikariConfig();
             config.setJdbcUrl(jdbcUrl);
             config.setUsername(username);
             config.setPassword(password);
-            config.setMaximumPoolSize(5);
+            config.setMaximumPoolSize(Math.min(5, maxPoolSize)); // Render free + Supabase pooler: keep tiny
             config.setMinimumIdle(1);
             config.setIdleTimeout(280000);
             config.setMaxLifetime(300000);

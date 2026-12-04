@@ -1,9 +1,0 @@
-<th:block th:fragment="flashes" xmlns:th="http://www.thymeleaf.org">
-    <div th:if="${flashes != null and !flashes.isEmpty()}">
-        <div th:each="f : ${flashes}"
-             th:class="'flash ' + ${f.category}"
-             role="alert"
-             th:text="${f.message}">
-        </div>
-    </div>
-</th:block>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <!-- Production (SPRING_PROFILES_ACTIVE=prod): one JSON object per line, with requestId from the MDC. -->
+    <springProfile name="prod">
+        <appender name="OUT" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <includeMdcKeyName>requestId</includeMdcKeyName>
+                <fieldNames><version>[ignore]</version></fieldNames>
+            </encoder>
+        </appender>
+    </springProfile>
+    <springProfile name="!prod">
+        <appender name="OUT" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+                <pattern>%d{HH:mm:ss.SSS} %-5level [%X{requestId:-}] %logger{36} - %msg%n</pattern>
+            </encoder>
+        </appender>
+    </springProfile>
+
+    <logger name="org.testcontainers" level="WARN"/>
+    <logger name="com.github.dockerjava" level="WARN"/>
+    <root level="INFO">
+        <appender-ref ref="OUT"/>
+    </root>
+</configuration>

@@ -29,8 +29,9 @@ export class ApiError extends Error {
   status: number;
   data: any;
   constructor(status: number, data: any) {
+    // Backend error shape: { error: <code>, message: <human text>, fieldErrors?: { field: text } }
     const list = Array.isArray(data?.errors) ? data.errors.join(' ') : '';
-    super(data?.error || list || data?.message || `Request failed with status ${status}`);
+    super(data?.message || list || data?.error || `Request failed with status ${status}`);
     this.status = status;
     this.data = data;
   }
@@ -126,15 +127,26 @@ export const api = {
 export const authApi = {
   getMe: () => api.get('/api/auth/me'),
   login: (email: string, password: string) => api.post('/api/auth/login', { email, password }),
-  register: (name: string, email: string, password: string, role: string) =>
-    api.post('/api/auth/register', { name, email, role, password, confirmPassword: password }),
+  register: (name: string, email: string, password: string, inviteCode: string) =>
+    api.post('/api/auth/register', { name, email, inviteCode, password, confirmPassword: password }),
   logout: () => api.post('/api/auth/logout')
 };
 
 type Id = number | string;
 
+/** Spring-side pagination envelope returned by every list endpoint. */
+export interface Page<T> {
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
+const contentOf = <T = any>(p: Page<T>) => p.content;
+
 export const studentApi = {
-  listExams: () => api.get('/api/student/exams'),
+  listExams: () => api.get<Page<any>>('/api/student/exams?size=100').then(contentOf),
   getExam: (id: Id) => api.get(`/api/student/exams/${id}`),
   startExam: (id: Id) => api.post(`/api/student/exams/${id}/start`),
   getAttemptStatus: (id: Id) => api.get(`/api/student/exams/${id}/attempt/status`),
@@ -153,7 +165,10 @@ export const teacherApi = {
   publishExam: (id: Id) => api.post(`/api/teacher/exams/${id}/publish`),
   closeExam: (id: Id) => api.post(`/api/teacher/exams/${id}/close`),
   releaseResults: (id: Id) => api.post(`/api/teacher/exams/${id}/release-results`),
-  getResults: (id: Id, page = 0) => api.get(`/api/teacher/exams/${id}/results?page=${page}`),
+  getResults: (id: Id, page = 0) =>
+    api
+      .get<Page<any>>(`/api/teacher/exams/${id}/results?page=${page}`)
+      .then((p) => ({ attempts: p.content, total: p.totalElements })),
   listQuestions: (examId: Id) => api.get(`/api/teacher/exams/${examId}/questions`),
   addQuestion: (examId: Id, data: any) => api.post(`/api/teacher/exams/${examId}/questions`, data),
   importQuestionsPdf: (examId: Id, file: File) => {
@@ -165,8 +180,11 @@ export const teacherApi = {
     api.post(`/api/teacher/exams/${examId}/questions/${questionId}/move?direction=${direction}`),
   deleteQuestion: (examId: Id, questionId: Id) =>
     api.delete(`/api/teacher/exams/${examId}/questions/${questionId}`),
-  listClassrooms: () => api.get('/api/teacher/classrooms'),
-  getClassroom: (id: Id) => api.get(`/api/teacher/classrooms/${id}`),
+  listClassrooms: () => api.get<Page<any>>('/api/teacher/classrooms?size=100').then(contentOf),
+  getClassroom: (id: Id) =>
+    api
+      .get<any>(`/api/teacher/classrooms/${id}?size=100`)
+      .then((d) => ({ ...d.classroom, members: d.members, totalMembers: d.totalMembers })),
   createClassroom: (name: string, subject: string) => api.post('/api/teacher/classrooms', { name, subject }),
   regenerateCode: (id: Id) => api.post(`/api/teacher/classrooms/${id}/regenerate-code`),
   archiveClassroom: (id: Id) => api.post(`/api/teacher/classrooms/${id}/archive`),

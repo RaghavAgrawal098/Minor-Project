@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { dashboardPath, safeNext } from '../utils/navigation';
+import { safeNext } from '../utils/navigation';
 
 export const RegisterPage: React.FC = () => {
   const { register } = useAuth();
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const nextUrl = safeNext(searchParams.get('next'));
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState<'student' | 'teacher'>('student');
+  const [inviteCode, setInviteCode] = useState('');
+  const [doneMsg, setDoneMsg] = useState<string | null>(null);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -32,8 +32,7 @@ export const RegisterPage: React.FC = () => {
 
     setSubmitting(true);
     try {
-      await register(fullName, email, password, role);
-      navigate(nextUrl || dashboardPath(role), { replace: true });
+      setDoneMsg(await register(fullName, email, password, inviteCode.trim()));
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Registration failed';
       setErrorMsg(msg);
@@ -47,6 +46,12 @@ export const RegisterPage: React.FC = () => {
       <div className="card">
         <h1>Create Account</h1>
         <p className="subtitle">Sign up to access assessments and learning rooms</p>
+
+        {doneMsg && (
+          <div className="flash success" role="status">
+            {doneMsg}
+          </div>
+        )}
 
         {errorMsg && (
           <div className="flash error" role="alert">
@@ -63,7 +68,6 @@ export const RegisterPage: React.FC = () => {
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              placeholder="e.g. Jane Doe"
             />
           </div>
 
@@ -75,20 +79,21 @@ export const RegisterPage: React.FC = () => {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="jane@institution.edu"
+              autoComplete="email"
             />
           </div>
 
           <div className="field">
-            <label htmlFor="role">Role</label>
-            <select
-              id="role"
-              value={role}
-              onChange={(e) => setRole(e.target.value as 'student' | 'teacher')}
-            >
-              <option value="student">Student</option>
-              <option value="teacher">Teacher</option>
-            </select>
+            <label htmlFor="inviteCode">Invite code</label>
+            <input
+              id="inviteCode"
+              type="text"
+              required
+              value={inviteCode}
+              onChange={(e) => setInviteCode(e.target.value)}
+              autoComplete="off"
+              maxLength={40}
+            />
           </div>
 
           <div className="field">
@@ -123,7 +128,7 @@ export const RegisterPage: React.FC = () => {
             type="submit"
             className="button button-primary"
             style={{ width: '100%', marginTop: '12px' }}
-            disabled={submitting}
+            disabled={submitting || doneMsg !== null}
           >
             {submitting ? 'Creating account...' : 'Create Account'}
           </button>
