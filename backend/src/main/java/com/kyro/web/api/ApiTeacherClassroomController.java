@@ -114,7 +114,6 @@ public class ApiTeacherClassroomController {
         Classroom c = getOwnedClassroomOr404(id, principal);
         try (InputStream in = file.getInputStream()) {
             ClassroomService.BulkImportResult res = classroomService.importStudentsFromCsv(c, in, principal.getId());
-            auditService.logAction(AuditService.CLASSROOM_STUDENTS_IMPORTED, principal.getId(), false, c.getInstitutionId(), "classroom", c.getId(), null);
             return ResponseEntity.ok(Map.of("addedCount", res.addedCount(), "alreadyMembers", res.alreadyMembers(), "unmatchedEmails", res.unmatchedEmails()));
         } catch (Exception ex) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to parse CSV: " + ex.getMessage());

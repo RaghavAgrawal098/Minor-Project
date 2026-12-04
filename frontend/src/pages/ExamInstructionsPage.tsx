@@ -60,7 +60,7 @@ export const ExamInstructionsPage: React.FC = () => {
 
       <div className="stat-grid">
         <div className="stat-box"><div className="stat-value">{exam.durationMinutes}</div><div className="stat-label">Minutes</div></div>
-        <div className="stat-box"><div className="stat-value">{exam.questions.length}</div><div className="stat-label">Questions</div></div>
+        <div className="stat-box"><div className="stat-value">{exam.questionsCount}</div><div className="stat-label">Questions</div></div>
         <div className="stat-box"><div className="stat-value">{exam.maxMarks}</div><div className="stat-label">Max marks</div></div>
         <div className="stat-box"><div className="stat-value">{exam.passingMarks}</div><div className="stat-label">Passing marks</div></div>
       </div>

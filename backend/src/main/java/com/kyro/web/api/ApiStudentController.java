@@ -59,8 +59,13 @@ public class ApiStudentController {
         Map<String, Object> res = new HashMap<>(dtoExam(exam));
         res.put("attempt", attemptOpt.map(this::dtoAttempt).orElse(null));
 
+        int questionCount = exam.getQuestions() != null ? exam.getQuestions().size() : 0;
+        res.put("questionsCount", questionCount);
+
+        boolean inProgress = attemptOpt.isPresent() && ExaminationAttempt.ATTEMPT_IN_PROGRESS.equals(attemptOpt.get().getStatus());
+
         List<Map<String, Object>> questions = new ArrayList<>();
-        if (exam.getQuestions() != null) {
+        if (inProgress && exam.getQuestions() != null) {
             for (Question q : exam.getQuestions()) {
                 Map<String, Object> qd = new HashMap<>();
                 qd.put("id", q.getId());
@@ -74,7 +79,6 @@ public class ApiStudentController {
         }
         res.put("questions", questions);
 
-        boolean inProgress = attemptOpt.isPresent() && ExaminationAttempt.ATTEMPT_IN_PROGRESS.equals(attemptOpt.get().getStatus());
         if (inProgress) {
             Map<Long, Long> answers = new HashMap<>();
             for (StudentAnswer a : attemptOpt.get().getAnswers()) {
