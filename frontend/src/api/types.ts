@@ -50,6 +50,7 @@ export interface Question {
 export interface StudentExamDetail extends Exam {
   attempt: Attempt | null;
   questions: Question[];
+  questionsCount: number;
   answers?: Record<string, number>;
 }
 
