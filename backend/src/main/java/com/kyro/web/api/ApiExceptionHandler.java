@@ -8,6 +8,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -41,6 +42,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler({HttpMessageNotReadableException.class, NumberFormatException.class})
     public ResponseEntity<Map<String, Object>> handleBadBody(Exception ex) {
         return ResponseEntity.badRequest().body(Map.of("error", "Malformed request."));
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String, Object>> handleTooLarge(MaxUploadSizeExceededException ex) {
+        return ResponseEntity.badRequest().body(Map.of("error", "That file is too large to upload (max 10 MB)."));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

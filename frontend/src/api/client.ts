@@ -156,6 +156,11 @@ export const teacherApi = {
   getResults: (id: Id, page = 0) => api.get(`/api/teacher/exams/${id}/results?page=${page}`),
   listQuestions: (examId: Id) => api.get(`/api/teacher/exams/${examId}/questions`),
   addQuestion: (examId: Id, data: any) => api.post(`/api/teacher/exams/${examId}/questions`, data),
+  importQuestionsPdf: (examId: Id, file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return api.post(`/api/teacher/exams/${examId}/questions/import-pdf`, formData);
+  },
   moveQuestion: (examId: Id, questionId: Id, direction: 'up' | 'down') =>
     api.post(`/api/teacher/exams/${examId}/questions/${questionId}/move?direction=${direction}`),
   deleteQuestion: (examId: Id, questionId: Id) =>

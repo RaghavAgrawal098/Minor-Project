@@ -31,6 +31,7 @@ public class AuditService {
     public static final String QUESTION_CREATED = "exam.question.created";
     public static final String QUESTION_UPDATED = "exam.question.updated";
     public static final String QUESTION_DELETED = "exam.question.deleted";
+    public static final String QUESTIONS_IMPORTED_PDF = "exam.questions.imported_pdf";
     public static final String ATTEMPT_STARTED = "exam.attempt.started";
     public static final String ATTEMPT_SUBMITTED = "exam.attempt.submitted";
     public static final String ATTEMPT_AUTO_SUBMITTED = "exam.attempt.auto_submitted";

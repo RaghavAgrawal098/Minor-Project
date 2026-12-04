@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { teacherApi } from '../api/client';
-import type { ResultRow, TeacherExam, TeacherQuestion } from '../api/types';
+import type { PdfImportResult, ResultRow, TeacherExam, TeacherQuestion } from '../api/types';
 import { Pager } from '../components/Pager';
 import { QuestionAddForm } from '../components/QuestionAddForm';
 import { errorMessage, formatDateTime, statusLabel } from '../utils/format';
@@ -27,6 +27,9 @@ const ExamDetail: React.FC<{ id: string }> = ({ id }) => {
   const [page, setPage] = useState(0);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ type: 'error' | 'success'; text: string } | null>(null);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfResult, setPdfResult] = useState<PdfImportResult | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const loadExam = useCallback(async () => {
     const [e, q] = await Promise.all([teacherApi.getExam(id), teacherApi.listQuestions(id)]);
@@ -73,6 +76,29 @@ const ExamDetail: React.FC<{ id: string }> = ({ id }) => {
 
   const confirmRun = (question: string, action: () => Promise<unknown>, success: string) => {
     if (window.confirm(question)) run(action, success);
+  };
+
+  const handlePdfSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    if (!file) return;
+
+    setPdfBusy(true);
+    setMsg(null);
+    setPdfResult(null);
+    try {
+      const result: PdfImportResult = await teacherApi.importQuestionsPdf(id, file);
+      setPdfResult(result);
+      if (result.addedCount > 0) {
+        setMsg({ type: 'success', text: `Added ${result.addedCount} question${result.addedCount === 1 ? '' : 's'} from the PDF.` });
+      } else {
+        setMsg({ type: 'error', text: 'No valid questions could be added from that PDF.' });
+      }
+      await loadExam();
+    } catch (err) {
+      fail(err, 'Could not import questions from that PDF');
+    }
+    setPdfBusy(false);
   };
 
   if (!exam) {
@@ -151,6 +177,35 @@ const ExamDetail: React.FC<{ id: string }> = ({ id }) => {
           )}
         </div>
       ))}
+
+      {draft && (
+        <div className="card section-spacer">
+          <h3>Upload questions from a PDF</h3>
+          <p className="muted">
+            Each question should start with a number ("1."), each option with a letter ("A)"), and the
+            correct option should carry a "*" (leading or trailing). Example:
+          </p>
+          <pre className="pre">{`1. What is the capital of France?\nA) London\nB) Paris *\nC) Berlin\nD) Madrid\nMarks: 2`}</pre>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/pdf"
+            disabled={pdfBusy || busy}
+            onChange={handlePdfSelected}
+          />
+          {pdfBusy && <p className="muted">Reading PDF and adding questions...</p>}
+          {pdfResult && pdfResult.skipped.length > 0 && (
+            <div className="flash error section-spacer">
+              <p>{pdfResult.skipped.length} question{pdfResult.skipped.length === 1 ? '' : 's'} could not be added:</p>
+              <ul>
+                {pdfResult.skipped.map((s, i) => (
+                  <li key={i}>Line {s.line} ("{s.question}"): {s.reason}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
 
       {draft && (
         <QuestionAddForm busy={busy} onAdd={(data) => run(() => teacherApi.addQuestion(id, data), 'Question added.')} />

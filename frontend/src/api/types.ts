@@ -91,3 +91,8 @@ export interface StudentClassroom {
   teacher: string;
   joinedAt: string;
 }
+
+export interface PdfImportResult {
+  addedCount: number;
+  skipped: { line: number; question: string; reason: string }[];
+}
